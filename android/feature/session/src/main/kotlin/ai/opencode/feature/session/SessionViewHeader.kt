@@ -415,12 +415,10 @@ private fun SessionPreviewButton() {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             val launcher = intentFor("expo.modules.devlauncher.launcher.DevLauncherActivity")
-            val target = if (context.resolveActivity(launcher) != null) {
-                launcher
-            } else {
-                intentFor("com.expocode.host.PreviewActivity")
+            val started = runCatching { context.startActivity(launcher) }.isSuccess
+            if (!started) {
+                runCatching { context.startActivity(intentFor("com.expocode.host.PreviewActivity")) }
             }
-            runCatching { context.startActivity(target) }
         },
         size = headerButtonSize,
         style = OpenCodeIconButtonStyle.Standard,
