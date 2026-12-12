@@ -1,32 +1,11 @@
-import org.gradle.api.publish.maven.MavenPublication
-
 plugins {
     id("opencode.android.library")
-    `maven-publish`
 }
 
 android {
     namespace = "ai.opencode.core"
     // Shared test support (TestIsolationGuard, eventually) for every module's unit tests.
     testFixtures { enable = true }
-    publishing {
-        singleVariant("release") {
-            withSourcesJar()
-        }
-    }
-}
-
-afterEvaluate {
-    publishing {
-        publications {
-            create<MavenPublication>("release") {
-                from(components["release"])
-                groupId = "ai.opencode"
-                artifactId = "core"
-                version = "1.0.0"
-            }
-        }
-    }
 }
 
 dependencies {

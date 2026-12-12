@@ -5,7 +5,10 @@ import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.artifacts.VersionCatalogsExtension
+import org.gradle.api.publish.PublishingExtension
+import org.gradle.api.publish.maven.MavenPublication
 import org.gradle.kotlin.dsl.configure
+import org.gradle.kotlin.dsl.create
 import org.gradle.kotlin.dsl.dependencies
 import org.gradle.kotlin.dsl.getByType
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -71,9 +74,28 @@ class OpenCodeLibraryPlugin : Plugin<Project> {
         pluginManager.apply("com.android.library")
         pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
         pluginManager.apply("org.jetbrains.kotlin.plugin.serialization")
+        pluginManager.apply("maven-publish")
+        val moduleName = name
         extensions.configure<LibraryExtension> {
             configureCommon()
             namespace = "ai.opencode." + path.removePrefix(":").replace(":", ".").replace("-", "")
+            publishing {
+                singleVariant("release") {
+                    withSourcesJar()
+                }
+            }
+        }
+        afterEvaluate {
+            extensions.configure<PublishingExtension> {
+                publications {
+                    create<MavenPublication>("release") {
+                        from(components["release"])
+                        groupId = "ai.opencode"
+                        artifactId = moduleName
+                        version = "1.0.0"
+                    }
+                }
+            }
         }
         configureKotlin()
         addCommonDependencies()
