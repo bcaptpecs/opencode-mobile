@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Themed-icon layer: the same mark and geometry as ic_launcher_foreground. Launchers tint only
-    the alpha, so the grey block keeps its place as a faint fill (iOS's #5A5858 on white, ~0.35)
-    instead of merging into the frame.
+    Themed-icon layer for "Expo Code": same >_ mark as the foreground. Launchers
+    tint only the alpha, so a solid white fill is enough.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
@@ -10,9 +9,11 @@
     android:viewportWidth="786.7"
     android:viewportHeight="786.7">
     <group android:translateX="137.35" android:translateY="137.35">
-        <path android:fillColor="#FFFFFF" android:fillAlpha="0.35"
-            android:pathData="M320,224V352H192V224H320Z" />
-        <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
-            android:pathData="M384,416H128V96H384V416ZM320,160H192V352H320V160Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M189,200 L257,256 L189,312 L171,292 L221,256 L171,220 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M280,292 H330 A11,11 0 0 1 341,303 V303 A11,11 0 0 1 330,314 H280 A11,11 0 0 1 269,303 V303 A11,11 0 0 1 280,292 Z" />
     </group>
 </vector>
