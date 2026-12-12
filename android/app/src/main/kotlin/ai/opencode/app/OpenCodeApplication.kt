@@ -42,7 +42,7 @@ import android.util.Log
  * Process entry. Installs the application context as the one process-wide override; no synchronous
  * disk reads beyond what the first frame needs.
  */
-class OpenCodeApplication : Application(), Configuration.Provider {
+open class OpenCodeApplication : Application(), Configuration.Provider {
     private val launchScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     // Some devices report a locked user while storage is readable (issuetracker.google.com/578572401).
