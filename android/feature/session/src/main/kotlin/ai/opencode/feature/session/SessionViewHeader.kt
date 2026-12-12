@@ -31,7 +31,9 @@ import ai.opencode.feature.session.header.SessionContextGauge
 import ai.opencode.feature.session.header.SessionContextText
 import ai.opencode.server.model.OpenCodeExportFormat
 import ai.opencode.server.model.isUntitled
+import android.content.Intent
 import androidx.activity.compose.BackHandler
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.animateContentSize
@@ -231,6 +233,7 @@ internal fun SessionHeaderControls(
             model.backToRootID?.let { rootID ->
                 FloatingControl(SFSymbol.ArrowUturnBackward, stringResource(R.string.session_back_to_main_description)) { store.send(Action.FamilyPicked(rootID)) }
             }
+            SessionPreviewButton()
             when {
                 // It fades into the slot a draft kept for it.
                 showsSessionMenu -> AnimatedVisibility(
@@ -392,6 +395,25 @@ private fun HeaderTitle(
             }
         }
     }
+}
+
+/** Opens the Expo host's native React Native preview surface (PoC). */
+@Composable
+private fun SessionPreviewButton() {
+    val context = LocalContext.current
+    OpenCodeIconButton(
+        symbol = SFSymbol.PlayFill,
+        contentDescription = "Preview app",
+        onClick = {
+            val intent = Intent().apply {
+                setClassName(context.packageName, "com.expocode.host.PreviewActivity")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            runCatching { context.startActivity(intent) }
+        },
+        size = headerButtonSize,
+        style = OpenCodeIconButtonStyle.Standard,
+    )
 }
 
 /** Session actions; the rim doubles as the context gauge. */
