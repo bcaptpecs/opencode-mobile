@@ -4,6 +4,12 @@ plugins {
 
 android {
     namespace = "ai.opencode.app"
+    defaultConfig {
+        // Application BuildConfig has these; a library BuildConfig does not, but the chat code
+        // reads them from `BuildConfig`.
+        buildConfigField("String", "VERSION_NAME", "\"0.1.0\"")
+        buildConfigField("int", "VERSION_CODE", "1")
+    }
     buildFeatures {
         buildConfig = true
     }
