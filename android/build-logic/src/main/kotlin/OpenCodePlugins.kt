@@ -89,7 +89,7 @@ class OpenCodeLibraryPlugin : Plugin<Project> {
             extensions.configure<PublishingExtension> {
                 publications {
                     create<MavenPublication>("release") {
-                        from(components["release"])
+                        from(components.getByName("release"))
                         groupId = "ai.opencode"
                         artifactId = moduleName
                         version = "1.0.0"
