@@ -31,6 +31,9 @@ import ai.opencode.feature.session.header.SessionContextGauge
 import ai.opencode.feature.session.header.SessionContextText
 import ai.opencode.server.model.OpenCodeExportFormat
 import ai.opencode.server.model.isUntitled
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.platform.LocalContext
@@ -410,14 +413,25 @@ private fun SessionPreviewButton() {
         symbol = SFSymbol.PlayFill,
         contentDescription = "Open Expo preview",
         onClick = {
+            // Stay in the caller's task: the URL page and the preview are pages in the
+            // chat stack, not a separate Android task. expo-dev-launcher used to clear
+            // the task when loading a project, which threw the chat away and made
+            // back exit to the home screen.
             fun intentFor(className: String) = Intent().apply {
                 setClassName(context.packageName, className)
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
             }
+            val activity = context.findActivity()
+            fun start(intent: Intent) = runCatching {
+                if (activity != null) {
+                    activity.startActivity(intent)
+                } else {
+                    context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
+            }.isSuccess
             val launcher = intentFor("expo.modules.devlauncher.launcher.DevLauncherActivity")
-            val started = runCatching { context.startActivity(launcher) }.isSuccess
-            if (!started) {
-                runCatching { context.startActivity(intentFor("com.expocode.host.PreviewActivity")) }
+            if (!start(launcher)) {
+                runCatching { start(intentFor("com.expocode.host.PreviewActivity")) }
             }
         },
         size = headerButtonSize,
@@ -611,3 +625,9 @@ private fun SessionMenu(
 }
 
 private val PaddingWithIndent = PaddingValues(start = 48.dp, end = 12.dp)
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
