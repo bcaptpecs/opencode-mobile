@@ -32,7 +32,6 @@ import ai.opencode.feature.session.header.SessionContextText
 import ai.opencode.server.model.OpenCodeExportFormat
 import ai.opencode.server.model.isUntitled
 import android.content.Intent
-import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.animation.AnimatedVisibility
@@ -401,6 +400,8 @@ private fun HeaderTitle(
 /**
  * Opens the embedded Expo development client, an Expo Go style loader for any Metro project.
  * It is independent of OpenCode: no session or project information is passed along.
+ * Debug builds include the official dev launcher activity; other builds fall back to the
+ * host's bare React Native preview surface.
  */
 @Composable
 private fun SessionPreviewButton() {
@@ -409,15 +410,17 @@ private fun SessionPreviewButton() {
         symbol = SFSymbol.PlayFill,
         contentDescription = "Open Expo preview",
         onClick = {
-            val intent = Intent(
-                Intent.ACTION_VIEW,
-                Uri.parse("expocode://expo-development-client/"),
-            ).apply {
-                // Delivered by the host's React activity, which hands it to expo-dev-launcher.
-                setClassName(context.packageName, "ai.opencode.app.MainActivity")
+            fun intentFor(className: String) = Intent().apply {
+                setClassName(context.packageName, className)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
-            runCatching { context.startActivity(intent) }
+            val launcher = intentFor("expo.modules.devlauncher.launcher.DevLauncherActivity")
+            val target = if (context.resolveActivity(launcher) != null) {
+                launcher
+            } else {
+                intentFor("com.expocode.host.PreviewActivity")
+            }
+            runCatching { context.startActivity(target) }
         },
         size = headerButtonSize,
         style = OpenCodeIconButtonStyle.Standard,
