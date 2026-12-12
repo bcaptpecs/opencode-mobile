@@ -1,5 +1,5 @@
 plugins {
-    id("opencode.android.application")
+    id("opencode.android.library")
 }
 
 // The languages the app is translated into (docs/translating.md).
@@ -12,38 +12,6 @@ val appLanguages = listOf(
 
 android {
     namespace = "ai.opencode.app"
-    defaultConfig {
-        applicationId = "ai.opencode.mobilecode"
-        // CI stamps builds so testers can tell them apart: the version code (each build installs
-        // over the last), the release's version (OC_VERSION_NAME) for releases, else the short
-        // commit SHA in the name.
-        versionCode = providers.environmentVariable("OC_VERSION_CODE").orNull?.toIntOrNull() ?: 1
-        versionName = providers.environmentVariable("OC_VERSION_NAME").orNull
-            ?: ("0.1.0" + (providers.environmentVariable("OC_VERSION_SUFFIX").orNull?.let { "-$it" } ?: ""))
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-    }
-    // The release bundle is built unsigned; android-release.yml signs it with the Play upload key.
-    buildTypes {
-        debug {
-            applicationIdSuffix = ".debug"
-        }
-        release {
-            // R8 is what makes Compose fast in release: it strips the debug-only paths, inlines
-            // and devirtualises the runtime. Libraries ship their own keep rules;
-            // proguard-rules.pro holds workarounds.
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-        }
-        create("benchmark") {
-            initWith(getByName("release"))
-            matchingFallbacks += "release"
-            applicationIdSuffix = ".benchmark"
-            signingConfig = signingConfigs.getByName("debug")
-            isDebuggable = false
-            isProfileable = true
-        }
-    }
     buildFeatures {
         buildConfig = true
     }
